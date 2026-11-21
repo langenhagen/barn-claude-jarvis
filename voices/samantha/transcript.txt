@@ -1,0 +1,1 @@
+First: Artificial intelligence is currently introducing another major transformation in the IT industry. Second, AI-powered development tools can assist programmers with code generation, debugging, documentation, and test creation (SDLC). Large Language Models (LLMs) are capable of analyzing source code, explaining complex algorithms.
