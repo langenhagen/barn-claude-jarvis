@@ -26,11 +26,11 @@
 # audio as the destination as writing that content straight to the mode's
 # message file.
 #
-# The user's own words flip it: a prompt of "jarvis", "shortmode" or "friday"
-# turns that mode on, the same word plus "off" turns it off if it is the active
-# mode. Whitespace and punctuation are stripped and case ignored, so a dictated
-# "Jarvis." matches too. The flip happens before the check, so the first reply
-# after "jarvis" already follows the rule.
+# The user's own words flip it: a prompt of "jarvis on", "shortmode on" or
+# "friday on" turns that mode on, "jarvis off" and so on turns it off if it is
+# the active mode. Whitespace and punctuation are stripped and case ignored, so
+# a dictated "Jarvis on." matches too. The flip happens before the check, so
+# the first reply after "jarvis on" already follows the rule.
 #
 # Reads the hook's JSON payload on stdin (its `prompt` field holds the submitted
 # text). Plain stdout on exit 0 is added to the model's context for this event.
@@ -51,8 +51,8 @@ prompt="$(jq -r '.prompt // empty' | tr -d '[:space:][:punct:]' | tr '[:upper:]'
 mode="$(cat "${mode_file}" 2>/dev/null || true)"
 
 case "${prompt}" in
-jarvis | shortmode | friday)
-    mode="${prompt}"
+jarvison | shortmodeon | fridayon)
+    mode="${prompt%on}"
     printf '%s\n' "${mode}" >"${mode_file}"
     ;;
 jarvisoff | shortmodeoff | fridayoff)

@@ -65,7 +65,7 @@
           {
             "type": "command",
             "comment": [
-              "Prompts 'jarvis', 'shortmode', 'friday' and their 'off' forms",
+              "Prompts 'jarvis on', 'shortmode on', 'friday on' and their 'off' forms",
               "switch the mode in ~/.cache/barn-claude-jarvis/mode. Injects",
               "the active mode's reply rule into every prompt."
             ],

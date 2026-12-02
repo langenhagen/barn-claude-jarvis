@@ -2,12 +2,12 @@
 
 Claude Code plugin with three reply modes: jarvis, shortmode and friday.
 
-- `jarvis` turns Jarvis mode on: replies get terse and TTS, through the
+- `jarvis on` turns Jarvis mode on: replies get terse and TTS, through the
   `qtts` script from [qttsserv](https://github.com/langenhagen/qttsserv),
   reads them aloud. `jarvis off` turns it off.
-- `shortmode` turns shortmode on: replies get terse, nothing is spoken.
+- `shortmode on` turns shortmode on: replies get terse, nothing is spoken.
   `shortmode off` turns it off.
-- `friday` turns Friday mode on: replies on screen stay normal, Claude also
+- `friday on` turns Friday mode on: replies on screen stay normal, Claude also
   writes a short spoken version that makes sense without the screen to
   `~/.cache/barn-claude-jarvis/last-friday-message.txt`, and TTS reads
   that file aloud. `friday off` turns it off.
