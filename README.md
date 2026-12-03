@@ -110,6 +110,18 @@ though. After changing that file:
 3. Start a fresh Claude Code session. `/exit` can leave a background session
    running with the old hooks; end that process too.
 
+## Testing
+
+```bash
+tests/run.sh
+```
+
+The tests in [`tests/`](tests) run each hook script with sample JSON input.
+They use a scratch `HOME` under `.tmp/` and a fake `qtts` that logs its
+calls, so they touch no real state and play no audio. Known bugs are marked
+`xfail` and become failures once fixed, so the test gets promoted to a normal
+check.
+
 ## License
 
 See [LICENSE](LICENSE) file.

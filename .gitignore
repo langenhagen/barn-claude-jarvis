@@ -1,2 +1,4 @@
 # Local settings, not under version control. See config.sh.sample.
 /config.sh
+
+/.tmp/
