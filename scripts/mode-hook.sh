@@ -26,14 +26,17 @@
 # audio as the destination as writing that content straight to the mode's
 # message file.
 #
-# The user's own words flip it: a prompt of "jarvis on", "shortmode on" or
-# "friday on" turns that mode on, "jarvis off" and so on turns it off if it is
-# the active mode. Whitespace and punctuation are stripped and case ignored, so
-# a dictated "Jarvis on." matches too. The flip happens before the check, so
-# the first reply after "jarvis on" already follows the rule.
+# The user flips it with a slash command: "/friday" toggles Friday mode (on
+# if it is not the active mode, off if it is), "/friday on" and "/friday off"
+# set it explicitly. Same for "/jarvis" and "/shortmode", and with the plugin
+# prefix, as in "/barn-claude-jarvis:friday". Whitespace and punctuation are
+# stripped and case ignored. Only prompts that start with "/" count; the bare
+# word "friday" is ordinary text. A flip prompt is blocked with the outcome as
+# the reason. It costs no model turn. The next prompt gets the new mode's rule.
 #
 # Reads the hook's JSON payload on stdin (its `prompt` field holds the submitted
-# text). Plain stdout on exit 0 is added to the model's context for this event.
+# text). Plain stdout on exit 0 is added to the model's context for this event;
+# a JSON {"decision": "block"} on stdout drops the prompt instead.
 #
 # author: andreasl
 
@@ -47,21 +50,61 @@ source "${paths_file}"
 
 mkdir -p "${state_dir}"
 
-prompt="$(jq -r '.prompt // empty' | tr -d '[:space:][:punct:]' | tr '[:upper:]' '[:lower:]')"
+raw_prompt="$(jq -r '.prompt // empty')"
 mode="$(cat "${mode_file}" 2>/dev/null || true)"
 
+# A flip prompt is a command. Block it so no model turn is spent, and show the
+# outcome as the block reason.
+prompt=""
+case "${raw_prompt}" in
+/*)
+    prompt="$(printf '%s' "${raw_prompt}" | tr -d '[:space:][:punct:]' | tr '[:upper:]' '[:lower:]')"
+    prompt="${prompt#barnclaudejarvis}" # plugin namespace of the slash commands
+    ;;
+esac
+
+name=""
+action=""
 case "${prompt}" in
+jarvis | shortmode | friday)
+    name="${prompt}"
+    if [ "${mode}" = "${name}" ]; then action="off"; else action="on"; fi
+    ;;
 jarvison | shortmodeon | fridayon)
-    mode="${prompt%on}"
-    printf '%s\n' "${mode}" >"${mode_file}"
+    name="${prompt%on}"
+    action="on"
     ;;
 jarvisoff | shortmodeoff | fridayoff)
-    if [ "${mode}" = "${prompt%off}" ]; then
+    name="${prompt%off}"
+    action="off"
+    ;;
+esac
+
+# Display name for the block reason shown to the user.
+label="$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')${name:1}"
+
+block_reason=""
+case "${action}" in
+on)
+    mode="${name}"
+    printf '%s\n' "${mode}" >"${mode_file}"
+    block_reason="${label} mode: ON"
+    ;;
+off)
+    if [ "${mode}" = "${name}" ]; then
         mode=""
         rm -f "${mode_file}"
+        block_reason="${label} mode: OFF"
+    else
+        block_reason="${label} mode was not on"
     fi
     ;;
 esac
+
+if [ -n "${block_reason}" ]; then
+    jq --null-input --arg reason "${block_reason}" '{decision: "block", reason: $reason}'
+    exit 0
+fi
 
 voice_note="Voice (voice_name) and --prebuffer (qtts_prebuffer_seconds) live in ${config_file}, other voices under ${voices_dir}; edit ${config_file} to change either. Any 'send/speak/read X to audio' request means writing X"
 

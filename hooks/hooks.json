@@ -65,8 +65,8 @@
           {
             "type": "command",
             "comment": [
-              "Prompts 'jarvis on', 'shortmode on', 'friday on' and their 'off' forms",
-              "switch the mode in ~/.cache/barn-claude-jarvis/mode. Injects",
+              "Prompts '/jarvis', '/shortmode', '/friday' toggle the mode, with 'on' or",
+              "'off' set it, in ~/.cache/barn-claude-jarvis/mode. Injects",
               "the active mode's reply rule into every prompt."
             ],
             "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/mode-hook.sh\""
