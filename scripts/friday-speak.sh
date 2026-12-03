@@ -24,6 +24,6 @@ file_path="$(jq -r '.tool_input.file_path // empty')"
 
 [ "${file_path}" = "${friday_message_file}" ] || exit 0
 
-grep --quiet --line-regexp --no-messages friday "${mode_file}" || exit 0
+mode_is friday || exit 0
 
-qtts --voice "${active_voice_reference}" --transcript "${active_voice_transcript}" --prebuffer "${qtts_prebuffer_seconds}" "${friday_message_file}"
+speak "${friday_message_file}"

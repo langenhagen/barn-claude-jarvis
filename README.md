@@ -88,9 +88,8 @@ Without `config.sh`, the defaults apply.
   after Claude writes it.
 - `Stop` runs two hooks in parallel:
   - [`scripts/write-jarvis-message.sh`](scripts/write-jarvis-message.sh)
-    writes the reply to `~/.cache/barn-claude-jarvis/last-jarvis-message.txt`,
-    then [`scripts/jarvis-speak.sh`](scripts/jarvis-speak.sh) speaks that file
-    in Jarvis mode.
+    writes the reply to `~/.cache/barn-claude-jarvis/last-jarvis-message.txt`
+    and speaks that file in Jarvis mode.
   - [`scripts/ensure-friday-message.sh`](scripts/ensure-friday-message.sh)
     checks in Friday mode that Claude wrote the Friday file.
 

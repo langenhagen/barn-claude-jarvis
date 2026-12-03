@@ -18,7 +18,7 @@ set -euo pipefail
 # shellcheck source=SCRIPTDIR/paths.sh
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
-grep --quiet --line-regexp --no-messages friday "${mode_file}" || exit 0
+mode_is friday || exit 0
 
 [ -f "${friday_message_file}" ] && exit 0
 [ "$(jq -r '.stop_hook_active')" = true ] && exit 0

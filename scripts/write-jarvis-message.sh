@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Claude Code Stop hook: write everything Claude wrote since the user's last
-# message to ~/.cache/barn-claude-jarvis/last-jarvis-message.txt, so
-# jarvis-speak.sh reads the full reply instead of a stale or truncated
-# fragment. Does nothing unless the mode is jarvis (see mode-hook.sh).
+# message to ~/.cache/barn-claude-jarvis/last-jarvis-message.txt, then read it
+# aloud, so TTS gets the full reply instead of a stale or truncated fragment.
+# Does nothing unless the mode is jarvis (see mode-hook.sh). A turn without
+# text leaves the previous message alone and is not spoken. `qtts` blocks
+# until playback ends.
 #
 # Reads the hook's JSON payload on stdin (has `.transcript_path`), finds the
 # last genuine typed user message, and concatenates every assistant text
@@ -19,8 +21,8 @@
 # last block, or nothing at all. So poll until the extracted text is
 # non-empty and unchanged across two consecutive reads, which also covers a
 # turn whose text arrives as several separately-flushed blocks. If nothing
-# ever shows up, skip the write rather than clobbering the previous real
-# message with an empty file.
+# ever shows up, skip the write and the speech rather than clobbering the
+# previous real message with an empty file or speaking it again.
 #
 # author: andreasl
 
@@ -29,14 +31,14 @@ set -euo pipefail
 # shellcheck source=SCRIPTDIR/paths.sh
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
-grep --quiet --line-regexp --no-messages jarvis "${mode_file}" || exit 0
+mode_is jarvis || exit 0
 
 settle_interval_seconds=0.1
 settle_max_attempts=20
 
-input="$(cat)"
-transcript_path="$(printf '%s' "${input}" | jq -r '.transcript_path')"
+transcript_path="$(jq -r '.transcript_path')"
 
+# Text blocks of the last turn: a genuine user message resets the list.
 extract_message() {
     jq -rs '
         def user_text:
@@ -45,33 +47,23 @@ extract_message() {
               else map(select(.type == "text") | .text) | join("")
               end;
 
-        to_entries as $entries
-        | ($entries
-           | map(select(
-               .value.type == "user"
-               and (.value | has("toolUseResult") | not)
-               and (.value | user_text | ltrimstr(" ") | startswith("<") | not)
-             ))
-           | last.key // -1
-          ) as $last_user_idx
-        | [ $entries[]
-            | select(.key > $last_user_idx)
-            | .value
-            | select(.type == "assistant")
-            | .message.content[]?
-            | select(.type == "text")
-            | .text
-          ]
+        reduce .[] as $entry ([];
+            if $entry.type == "user"
+                and ($entry | has("toolUseResult") | not)
+                and ($entry | user_text | ltrimstr(" ") | startswith("<") | not)
+            then []
+            elif $entry.type == "assistant"
+            then . + [$entry.message.content[]? | select(.type == "text") | .text]
+            else .
+            end)
         | join("\n\n")
     ' "${transcript_path}"
 }
 
 sleep 0.1 # give Claude time to write the final reply to the transcript first
 
-message=""
 previous_message=""
-attempt=0
-while [ "${attempt}" -lt "${settle_max_attempts}" ]; do
+for _ in $(seq "${settle_max_attempts}"); do
     # The transcript is being appended to as this runs, so a read can land
     # on a half-written line and make jq fail; retry instead of aborting.
     message="$(extract_message || true)"
@@ -79,13 +71,10 @@ while [ "${attempt}" -lt "${settle_max_attempts}" ]; do
         break
     fi
     previous_message="${message}"
-    attempt=$((attempt + 1))
     sleep "${settle_interval_seconds}"
 done
 
-if [ -z "${message}" ]; then
-    exit 0
-fi
+[ -n "${message}" ] || exit 0
 
-mkdir -p "${state_dir}"
 printf '%s\n' "${message}" >"${jarvis_message_file}"
+speak "${jarvis_message_file}"

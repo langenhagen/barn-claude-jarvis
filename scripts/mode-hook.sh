@@ -8,7 +8,7 @@
 # model reliably reads.
 #
 # Modes:
-# - jarvis: terse replies, read aloud by jarvis-speak.sh.
+# - jarvis: terse replies, read aloud by write-jarvis-message.sh.
 # - shortmode: terse replies, nothing spoken.
 # - friday: normal replies on screen; the model also writes a short spoken
 #   version that makes sense on its own to
@@ -42,11 +42,8 @@
 
 set -euo pipefail
 
-script_dir="$(dirname "${BASH_SOURCE[0]}")"
-paths_file="${script_dir}/paths.sh"
-
 # shellcheck source=SCRIPTDIR/paths.sh
-source "${paths_file}"
+source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 
 mkdir -p "${state_dir}"
 
@@ -63,46 +60,26 @@ case "${raw_prompt}" in
     ;;
 esac
 
-name=""
-action=""
-case "${prompt}" in
-jarvis | shortmode | friday)
-    name="${prompt}"
-    if [ "${mode}" = "${name}" ]; then action="off"; else action="on"; fi
-    ;;
-jarvison | shortmodeon | fridayon)
-    name="${prompt%on}"
-    action="on"
-    ;;
-jarvisoff | shortmodeoff | fridayoff)
-    name="${prompt%off}"
-    action="off"
-    ;;
-esac
+if [[ ${prompt} =~ ^(jarvis|shortmode|friday)(on|off)?$ ]]; then
+    name="${BASH_REMATCH[1]}"
+    action="${BASH_REMATCH[2]}"
+    if [ -z "${action}" ]; then
+        if [ "${mode}" = "${name}" ]; then action="off"; else action="on"; fi
+    fi
+    label="$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')${name:1}"
 
-# Display name for the block reason shown to the user.
-label="$(printf '%s' "${name:0:1}" | tr '[:lower:]' '[:upper:]')${name:1}"
-
-block_reason=""
-case "${action}" in
-on)
-    mode="${name}"
-    printf '%s\n' "${mode}" >"${mode_file}"
-    block_reason="${label} mode: ON"
-    ;;
-off)
-    if [ "${mode}" = "${name}" ]; then
+    if [ "${action}" = "on" ]; then
+        mode="${name}"
+        printf '%s\n' "${mode}" >"${mode_file}"
+        reason="${label} mode: ON"
+    elif [ "${mode}" = "${name}" ]; then
         mode=""
         rm -f "${mode_file}"
-        block_reason="${label} mode: OFF"
+        reason="${label} mode: OFF"
     else
-        block_reason="${label} mode was not on"
+        reason="${label} mode was not on"
     fi
-    ;;
-esac
-
-if [ -n "${block_reason}" ]; then
-    jq --null-input --arg reason "${block_reason}" '{decision: "block", reason: $reason}'
+    printf '{"decision": "block", "reason": "%s"}\n' "${reason}"
     exit 0
 fi
 
