@@ -57,17 +57,6 @@ check() {
     fi
 }
 
-# Like check, for a known bug: a mismatch is expected and passes. A match
-# fails, so a fixed bug gets noticed and the test gets promoted to check.
-xfail() {
-    if [ "$2" = "$3" ]; then
-        printf 'XPASS %s (bug fixed; use check)\n' "$1"
-        failures=$((failures + 1))
-    else
-        printf 'xfail %s (known bug)\n' "$1"
-    fi
-}
-
 # Exit status for the test file: non-zero if any check failed.
 finish() {
     [ "${failures}" -eq 0 ]

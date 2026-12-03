@@ -37,7 +37,7 @@ Modes can be set or toggled via slash commands `/barn-claude-jarvis:<mode> [on|o
 /barn-claude-jarvis:friday off
 
 /barn-claude-jarvis:jarvis
-/barn-claude-jarvis:jarvis off
+/barn-claude-jarvis:jarvis on
 /barn-claude-jarvis:jarvis off
 
 /barn-claude-jarvis:shortmode
@@ -118,9 +118,7 @@ tests/run.sh
 
 The tests in [`tests/`](tests) run each hook script with sample JSON input.
 They use a scratch `HOME` under `.tmp/` and a fake `qtts` that logs its
-calls, so they touch no real state and play no audio. Known bugs are marked
-`xfail` and become failures once fixed, so the test gets promoted to a normal
-check.
+calls, so they touch no real state and play no audio.
 
 ## License
 

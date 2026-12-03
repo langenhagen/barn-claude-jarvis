@@ -4,7 +4,7 @@ Claude Code plugin built from bash hook scripts. README.md has more information.
 
 - `hooks/hooks.json`: hook wiring. After editing it, bump `version` in
   `.claude-plugin/plugin.json`; see README "Development".
-- `scripts/`: one script per hook command; `Stop` chains two with `&&`.
+- `scripts/`: one script per hook command; `Stop` runs two in parallel.
   `paths.sh` sets all shared paths and defaults. Source it, do not
   duplicate paths. Change a default in `paths.sh` and `config.sh.sample`.
 - `commands/`: slash command stubs. Switching happens in `mode-hook.sh`,
