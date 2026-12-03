@@ -51,6 +51,10 @@ cat >"${transcript}" <<'JSONL'
 {"type":"assistant","message":{"content":[{"type":"text","text":"second"}]}}
 JSONL
 reset_state
+set_mode friday
+write_message
+check "write-jarvis-message: writes nothing outside jarvis mode" none "$([ -e "${jarvis_file}" ] && echo present || echo none)"
+set_mode jarvis
 write_message
 check "write-jarvis-message: joins the last turn's text blocks" $'first\n\nsecond' "$(cat "${jarvis_file}")"
 

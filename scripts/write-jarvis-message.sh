@@ -2,7 +2,7 @@
 # Claude Code Stop hook: write everything Claude wrote since the user's last
 # message to ~/.cache/barn-claude-jarvis/last-jarvis-message.txt, so
 # jarvis-speak.sh reads the full reply instead of a stale or truncated
-# fragment.
+# fragment. Does nothing unless the mode is jarvis (see mode-hook.sh).
 #
 # Reads the hook's JSON payload on stdin (has `.transcript_path`), finds the
 # last genuine typed user message, and concatenates every assistant text
@@ -28,6 +28,8 @@ set -euo pipefail
 
 # shellcheck source=SCRIPTDIR/paths.sh
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
+
+grep --quiet --line-regexp --no-messages jarvis "${mode_file}" || exit 0
 
 settle_interval_seconds=0.1
 settle_max_attempts=20
