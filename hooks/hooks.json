@@ -12,6 +12,7 @@
               "~/.cache/barn-claude-jarvis/last-friday-message.txt without a",
               "permission prompt."
             ],
+            "if": "Write(~/.cache/barn-claude-jarvis/last-friday-message.txt)",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/approve-friday-message-write.sh\""
           }
         ]
@@ -27,6 +28,7 @@
               "Read ~/.cache/barn-claude-jarvis/last-friday-message.txt aloud",
               "in Friday mode, as soon as the model has written it."
             ],
+            "if": "Write(~/.cache/barn-claude-jarvis/last-friday-message.txt)",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/friday-speak.sh\"",
             "async": true
           }

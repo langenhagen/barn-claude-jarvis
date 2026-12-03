@@ -82,10 +82,11 @@ Without `config.sh`, the defaults apply.
   [`scripts/approve-friday-message-write.sh`](scripts/approve-friday-message-write.sh),
   which approves writes to `~/.cache/barn-claude-jarvis/last-friday-message.txt`
   always without a permission prompt. Means, it also can write to it in manual mode.
+  An `if` filter in `hooks.json` starts it only for that file.
 - `PostToolUse` on `Write` runs
   [`scripts/friday-speak.sh`](scripts/friday-speak.sh), which speaks
   `~/.cache/barn-claude-jarvis/last-friday-message.txt` in Friday mode right
-  after Claude writes it.
+  after Claude writes it. An `if` filter starts it only for that file.
 - `Stop` runs two hooks in parallel:
   - [`scripts/write-jarvis-message.sh`](scripts/write-jarvis-message.sh)
     writes the reply to `~/.cache/barn-claude-jarvis/last-jarvis-message.txt`

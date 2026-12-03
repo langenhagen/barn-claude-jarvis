@@ -4,11 +4,11 @@
 #
 # The model writes that file during its turn (see mode-hook.sh), so speech
 # starts right after that Write, before the on-screen reply finishes. Unlike
-# Jarvis mode, where write-jarvis-message.sh waits for the transcript, there
-# is nothing to wait for. hooks/hooks.json runs this hook for the Write tool
-# only; any other path is ignored. A missing file means the model forgot it;
-# ensure-friday-message.sh then sends the model back, and the retry's Write
-# triggers this hook. `qtts` blocks until playback ends.
+# Jarvis mode, where write-jarvis-message.sh waits for the transcript, there is
+# nothing to wait for. hooks/hooks.json runs this hook for Write calls to that
+# file only (`if` filter); the path check here is a safety net. A missing file
+# means the model forgot it; ensure-friday-message.sh then sends the model back,
+# and the retry's Write triggers this hook. `qtts` blocks until playback ends.
 #
 # Reads the hook's JSON payload on stdin (`.tool_input.file_path` holds the
 # absolute target path).
